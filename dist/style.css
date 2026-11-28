@@ -1,5 +1,6 @@
 /* Hallmark · v2.0.0 · shape: Spatial index · theme: custom forest-and-risograph · hero: stage · nav: masthead · footer: colophon · posture: committed · signature: an illustrated archive wall visitors can move · material: sourced records and original halftone artwork */
 /* Hallmark · critique: the wall must feel like an exhibit while the reading index stays legible and direct. */
+/* Hallmark · waive 39b · button.print · Archive wall prints are large interactive artworks with full-surface hit areas. */
 @font-face { font-family: 'Space Grotesk'; src: url('assets/space.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('assets/plex.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 :root {
@@ -36,7 +37,8 @@ button:disabled { cursor: not-allowed; background: var(--night); color: var(--di
 :where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
 .index :focus-visible { outline-color: var(--paper-text); }
 .wrap { max-width: calc(var(--content) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
-.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:not(:focus) { transform: translateY(-150%); }
 .skip { position: fixed; z-index: 5; inset: 10px auto auto 10px; background: var(--lime); color: var(--night); padding: 12px; }
 .mast { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--edge); }
 .brand { font-weight: 700; font-size: 1.07rem; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; text-decoration: none; }
@@ -72,7 +74,7 @@ h1, h2 { text-wrap: balance; }
 .print:hover, .print:focus-visible { transform: translateZ(calc(var(--depth) + 24px)) rotate(var(--tilt)); border-color: var(--lime); z-index: 1; }
 .art { display: block; width: 100%; height: auto; object-fit: cover; background: var(--graph); }
 .print .art { aspect-ratio: 1.65; }
-.print span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 4px 0; font: 400 clamp(.59rem, 1vw, .73rem)/1.35 var(--mono); color: var(--ink); }
+.print span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 8px 0; font: 400 clamp(.59rem, 1vw, .73rem)/1.35 var(--mono); color: var(--ink); }
 .wall-tools { display: flex; gap: 4px; }
 .wall-tools button, .reader-top button { width: 38px; min-height: 40px; padding: 0; line-height: 1; border: 0; background: var(--clear); color: var(--ink); font-size: 1.15rem; }
 .wall-tools button:hover, .reader-top button:hover { color: var(--lime); }
@@ -84,7 +86,7 @@ h1, h2 { text-wrap: balance; }
 h2 { font-size: clamp(2.35rem, 5vw, 5rem); letter-spacing: -.065em; }
 .section-head p { font-size: 1rem; color: var(--paper-dim); }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--paper-line); }
-.filters input, .filters select { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--paper-line); background: var(--clear); border-radius: 4px; }
+.filters input, .filters select { width: 100%; min-height: 48px; padding: 12px 16px; border: 1px solid var(--paper-dim); background: var(--clear); border-radius: 4px; }
 .filters input::placeholder { color: var(--paper-dim); }
 .results { min-height: 1.2em; margin-block: 12px 16px; color: var(--paper-dim); font: .81rem/1.4 var(--mono); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
