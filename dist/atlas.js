@@ -1,264 +1,406 @@
-const TAU = Math.PI * 2;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const globePoint = (angle, height, radius = 1) => {
-  const r = radius * (1 + height * height * .16);
-  return [Math.sin(angle) * r, height, Math.cos(angle) * r];
-};
+import { tubeTexture } from './tube-texture.js';
 
-export function mountAtlas({ entries, entryButton, imageFor, motion, gsap }) {
+const TAU = Math.PI * 2;
+const NEAR = .45;
+const RADIUS = 6.2;
+const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+const wrap = (n, span) => ((n + span / 2) % span + span) % span - span / 2;
+
+function polygon(ctx, points) {
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (const point of points.slice(1)) ctx.lineTo(point.x, point.y);
+  ctx.closePath();
+}
+
+function contains(points, x, y) {
+  let positive = false;
+  let negative = false;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    const turn = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+    if (turn > 0) positive = true;
+    if (turn < 0) negative = true;
+  }
+  return !(positive && negative);
+}
+
+function paintArt(ctx, image, points, aspect, cell) {
+  const ww = cell ? tubeTexture.cellWidth : image.displayWidth || image.naturalWidth;
+  const hh = cell ? tubeTexture.cellHeight : image.displayHeight || image.naturalHeight;
+  if (!ww || !hh) return;
+  const cropWidth = Math.min(ww, hh * aspect);
+  const cropHeight = Math.min(hh, ww / aspect);
+  const left = (cell?.x || 0) + (ww - cropWidth) / 2;
+  const top = (cell?.y || 0) + (hh - cropHeight) / 2;
+  const [a, b, c, d] = points;
+  const triangles = [
+    [[a, b, c], b.x - a.x, b.y - a.y, c.x - b.x, c.y - b.y],
+    [[a, c, d], c.x - d.x, c.y - d.y, d.x - a.x, d.y - a.y],
+  ];
+  for (const [triangle, xx, xy, yx, yy] of triangles) {
+    ctx.save();
+    polygon(ctx, triangle);
+    ctx.clip();
+    ctx.transform(xx, xy, yx, yy, a.x, a.y);
+    ctx.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, 1, 1);
+    ctx.restore();
+  }
+}
+
+export function mountAtlas({ entries, openEntry, motion, gsap }) {
   const wall = document.querySelector('#wall');
-  const stage = document.querySelector('#stage');
-  const canvas = document.querySelector('#guides');
-  const zoomLevel = document.querySelector('#zoom-level');
-  const ctx = canvas.getContext('2d');
-  const home = { yaw: -.16, pitch: -.1, zoom: 1 };
+  const canvas = document.querySelector('#tube');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  const home = { yaw: .08, pitch: -.075, travel: 0, zoom: 1 };
   const view = { ...home };
   const pointers = new Map();
-  const featured = [
-    [0, 'doge'], [2, 'nyan'], [4, 'coinye'], [6, 'rare-pepe'], [8, 'pepe-cash'], [9, 'shib'],
-    [10, 'floki'], [12, 'bonk'], [14, 'pepe'], [16, 'wojak'], [18, 'wif'], [20, 'bome'],
-  ];
-  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const columns = 17;
+  const rowDepth = 1.54;
+  const rows = Math.ceil(entries.length / columns);
+  const length = rows * rowDepth;
   const cards = [];
-  const bands = 14;
-  const columns = 21;
+  const texture = new Image();
+  texture.onload = schedule;
+  texture.src = 'assets/tube.webp';
+  let width, height, scale, colors;
   let frame = 0;
-  let animation;
-  let gesture;
-  let dragClickUntil = 0;
-  let width, height, unit, tileSize, guideColor, edgeColor;
+  let gesture, tween, hoverPosition, wheelTarget;
+  let wheelTime = 0;
+  let onScreen = [];
+  let activeLoop;
 
-  // A staggered cylindrical atlas. Foreground records sit on a second, inset spiral.
-  for (let row = 0; row < bands; row++) {
-    for (let col = 0; col < columns; col++) {
-      const seed = (row * 37 + col * 17) % 29;
-      const angle = TAU * (col + (row % 2) * .47) / columns + seed * .003;
-      const y = (row - (bands - 1) / 2) * .255 + (seed - 14) * .0035;
-      const entry = entries[(row * 5 + col * 7) % entries.length];
-      const node = document.createElement('div');
-      node.className = 'print';
-      node.setAttribute('aria-hidden', 'true');
-      node.dataset.entry = entry.id;
-      node.append(imageFor(entry));
-      cards.push({
-        node, point: globePoint(angle, y, .98 + seed * .004),
-        size: .33 + seed * .013, tilt: seed - 14, ambient: true,
-      });
-    }
-  }
-
-  for (const [step, id] of featured) {
-    const entry = byId.get(id);
-    const node = entryButton(entry, 'print');
-    node.setAttribute('aria-label', 'Read about ' + entry.name);
-    const label = document.createElement('span');
-    label.textContent = entry.ticker;
-    node.append(imageFor(entry), label);
-    const angle = step * .51 - .75;
-    const level = Math.sin(step * 1.41) * .84;
-    const point = globePoint(angle, level, 1.19);
-    cards.push({
-      node, point, size: .98,
-      tilt: Math.cos(step) * 7, ambient: false,
-    });
-    node.addEventListener('focus', () => {
-      const projection = project(point);
-      if (projection.z < .25 || projection.x < 48 || projection.x > width - 48
-        || projection.y < 80 || projection.y > height - 80) {
-        move({ yaw: -angle, pitch: -level * .36, zoom: 1 });
-      }
-    });
-  }
-  stage.replaceChildren(...cards.map(card => card.node));
-
-  const rails = [-1.82, -.96, .02, 1.02, 1.82].map(y =>
-    Array.from({ length: 97 }, (_, step) => globePoint(step * TAU / 96, y, 1.04)),
-  );
-  const connections = cards.filter(card => !card.ambient).map((card, index, records) =>
-    [card.point, records[(index + 4) % records.length].point],
-  );
-
-  function project(point) {
-    const [x, y, z] = point;
-    const cy = Math.cos(view.yaw), sy = Math.sin(view.yaw);
-    const cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
-    const orbitX = x * cy + z * sy;
-    const orbitZ = z * cy - x * sy;
-    const orbitY = y * cp - orbitZ * sp;
-    const depth = y * sp + orbitZ * cp;
-    const lens = 3.6 / (3.6 - depth);
-    return {
-      x: width / 2 + orbitX * lens * unit * view.zoom,
-      y: height * .5 + orbitY * lens * unit * view.zoom,
-      z: depth, lens,
+  for (const [slot, entry] of entries.entries()) {
+    const row = Math.floor(slot / columns);
+    const column = slot % columns;
+    const variation = (slot * 19) % 41 / 41;
+    const angle = TAU * (column + row * .42 + (variation - .5) * .70) / columns;
+    const radius = RADIUS - variation * .23;
+    const tileWidth = .91 + variation * .56;
+    const tileHeight = .56 + (1 - variation) * .34;
+    const level = (row - (rows - 1) / 2) * rowDepth + (variation - .5) * 1.15;
+    const side = [Math.cos(angle), -Math.sin(angle)];
+    const cell = entry.art && {
+      x: slot % tubeTexture.columns * tubeTexture.cellWidth,
+      y: Math.floor(slot / tubeTexture.columns) * tubeTexture.cellHeight,
     };
+    cards.push({ entry, cell, radius, angle, side, tileWidth, tileHeight, level });
   }
 
-  function line(points, color, opacity) {
-    ctx.strokeStyle = color;
-    let previous = project(points[0]);
-    for (const point of points.slice(1)) {
-      const next = project(point);
-      ctx.globalAlpha = opacity * clamp((next.z + previous.z + 2.2) / 4.5, .08, .9);
-      ctx.beginPath();
-      ctx.moveTo(previous.x, previous.y);
-      ctx.lineTo(next.x, next.y);
-      ctx.stroke();
-      previous = next;
+  function schedule() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(render);
+  }
+
+  function cameraPoint(x, y, z, camera) {
+    const dx = x * camera.cy - z * camera.sy;
+    const front = x * camera.sy + z * camera.cy + camera.offset;
+    return { x: dx, y: y * camera.cp - front * camera.sp, z: y * camera.sp + front * camera.cp };
+  }
+
+  function screen(point, focal) {
+    return { x: width / 2 + focal * point.x / point.z, y: height / 2 - focal * point.y / point.z, z: point.z };
+  }
+
+  function segment(a, b, focal) {
+    if (a.z < NEAR && b.z < NEAR) return;
+    if (a.z < NEAR || b.z < NEAR) {
+      const t = (NEAR - a.z) / (b.z - a.z);
+      const clipped = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: NEAR };
+      if (a.z < NEAR) a = clipped;
+      else b = clipped;
     }
+    const from = screen(a, focal), to = screen(b, focal);
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+  }
+
+  function drawTube(camera, focal) {
+    const spacing = length / 3;
+    const radialSteps = 48;
+    const phase = wrap(view.travel, spacing);
+    ctx.strokeStyle = colors.rail;
+    ctx.lineWidth = 1;
+    for (let band = -7; band <= 7; band++) {
+      const level = band * spacing - phase;
+      ctx.globalAlpha = .42 / (1 + Math.abs(level) * .17);
+      ctx.beginPath();
+      let previous = cameraPoint(0, level, RADIUS, camera);
+      for (let i = 1; i <= radialSteps; i++) {
+        const angle = i * TAU / radialSteps;
+        const next = cameraPoint(Math.sin(angle) * RADIUS, level, Math.cos(angle) * RADIUS, camera);
+        segment(previous, next, focal);
+        previous = next;
+      }
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = colors.thread;
+    ctx.globalAlpha = .09;
+    ctx.beginPath();
+    for (let i = 0; i < 18; i++) {
+      const theta = i * TAU / 18;
+      const x = Math.sin(theta) * RADIUS, z = Math.cos(theta) * RADIUS;
+      segment(cameraPoint(x, -36, z, camera), cameraPoint(x, 36, z, camera), focal);
+    }
+    ctx.stroke();
+  }
+
+  function visibleCard(card, camera, focal) {
+    const { radius, angle, side, tileWidth, tileHeight, level } = card;
+    const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
+    const y = wrap(level - view.travel, length);
+    const hx = side[0] * tileWidth / 2, hz = side[1] * tileWidth / 2;
+    const hy = tileHeight / 2;
+    const shape = [
+      [x - hx, y + hy, z - hz], [x + hx, y + hy, z + hz],
+      [x + hx, y - hy, z + hz], [x - hx, y - hy, z - hz],
+    ].map(p => cameraPoint(...p, camera));
+    if (shape.some(p => p.z < NEAR)) return null;
+    const points = shape.map(p => screen(p, focal));
+    if (points.every(p => p.x < 0) || points.every(p => p.x > width)
+      || points.every(p => p.y < 0) || points.every(p => p.y > height)) return null;
+    const depth = shape.reduce((sum, point) => sum + point.z, 0) / 4;
+    const center = screen(cameraPoint(x, y, z, camera), focal);
+    return { card, points, center, depth };
+  }
+
+  function at(position) {
+    return position && onScreen.findLast(tile => contains(tile.points, position.x, position.y));
   }
 
   function render() {
     frame = 0;
-    if (ctx) {
-      ctx.clearRect(0, 0, width, height);
-      ctx.lineWidth = 1;
-      rails.forEach(points => line(points, guideColor, .46));
-      connections.forEach(points => line(points, edgeColor, .28));
+    if (!width || !height) return;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.background;
+    ctx.fillRect(0, 0, width, height);
+    const camera = {
+      sy: Math.sin(view.yaw), cy: Math.cos(view.yaw),
+      sp: Math.sin(view.pitch), cp: Math.cos(view.pitch),
+      offset: 2.15 / Math.sqrt(view.zoom),
+    };
+    const focal = Math.max(height * .56, width * .33) * view.zoom;
+    drawTube(camera, focal);
+
+    onScreen = cards.map(card => visibleCard(card, camera, focal)).filter(Boolean).sort((a,b) => b.depth - a.depth);
+    const latest = new Map();
+    ctx.strokeStyle = colors.thread;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = .13;
+    ctx.beginPath();
+    for (const tile of onScreen) {
+      const chain = tile.card.entry.chain;
+      const a = latest.get(chain);
+      const b = tile.center;
+      if (a) {
+        const gap = Math.hypot(a.x - b.x, a.y - b.y);
+        if (gap > 60 && gap < Math.max(width, height) * .42) {
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+      }
+      latest.set(chain, b);
     }
-    for (const card of cards) {
-      const { node, size, tilt, ambient } = card;
-      const { x, y, z, lens } = project(card.point);
-      const scale = lens * view.zoom * size;
-      const side = tileSize * scale;
-      const onScreen = x + side > 0 && x - side < width && y + side > 0 && y - side < height;
-      const alpha = ambient ? clamp((z + .94) / 2.75, .05, .54) : clamp((z + 1.63) / 2.72, .24, .99);
-      node.style.visibility = onScreen || document.activeElement === node ? 'visible' : 'hidden';
-      if (!onScreen && document.activeElement !== node) continue;
-      node.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1)
-        + 'px,0) translate(-50%,-50%) scale(' + scale.toFixed(3) + ') rotate(' + tilt.toFixed(1) + 'deg)';
-      node.style.zIndex = String(Math.round((z + 2.8) * 90));
-      node.style.opacity = alpha.toFixed(2);
-      if (ambient) node.style.pointerEvents = z > .25 ? 'auto' : 'none';
+    ctx.stroke();
+    const current = texture.naturalWidth ? at(hoverPosition) : undefined;
+    wall.classList.toggle('over-record', Boolean(current));
+    let animatedTile;
+    for (const tile of texture.naturalWidth ? onScreen : []) {
+      const { card, points, depth, center } = tile;
+      const active = tile === current;
+      const distanceToCenter = Math.hypot((center.x - width / 2) / width, (center.y - height / 2) / height);
+      ctx.globalAlpha = active ? 1 : clamp(.72 - depth * .036 - distanceToCenter * .18, .12, .87);
+      polygon(ctx, points);
+      ctx.fillStyle = colors.tile;
+      ctx.fill();
+      let source = texture;
+      let cell = card.cell;
+      if (active && card.entry.animated && !motion.matches) {
+        animatedTile = card;
+        if (activeLoop?.card === card && activeLoop.image) {
+          source = activeLoop.image;
+          cell = undefined;
+        }
+      }
+      if (cell || source !== texture) {
+        paintArt(ctx, source, points, card.tileWidth / card.tileHeight, cell);
+      }
+      polygon(ctx, points);
+      ctx.strokeStyle = active ? colors.focus : colors.edge;
+      ctx.lineWidth = active ? 1.6 : .7;
+      ctx.stroke();
     }
-    const value = Math.round(view.zoom * 100) + '%';
-    if (zoomLevel.textContent !== value) zoomLevel.textContent = value;
+    updateLoop(animatedTile);
   }
 
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(render);
+  function closeLoop() {
+    if (!activeLoop) return;
+    clearTimeout(activeLoop.timer);
+    activeLoop.image?.close();
+    activeLoop.decoder?.close();
+    activeLoop = undefined;
+  }
+
+  function updateLoop(card) {
+    if (activeLoop?.card === card) return;
+    closeLoop();
+    if (!card || !window.ImageDecoder) return;
+    const state = { card };
+    activeLoop = state;
+    fetch('assets/' + card.entry.animated).then(response => response.arrayBuffer()).then(async bytes => {
+      if (activeLoop !== state) return;
+      state.decoder = new ImageDecoder({ data: bytes, type: 'image/gif' });
+      await state.decoder.tracks.ready;
+      const frames = state.decoder.tracks.selectedTrack.frameCount;
+      if (frames < 2) return;
+      async function next(index) {
+        if (activeLoop !== state) return;
+        try {
+          const { image } = await state.decoder.decode({ frameIndex: index });
+          if (activeLoop !== state) { image.close(); return; }
+          state.image?.close();
+          state.image = image;
+          schedule();
+          state.timer = setTimeout(() => next((index + 1) % frames), clamp((image.duration || 100000) / 1000, 54, 1000));
+        } catch { if (activeLoop === state) closeLoop(); }
+      }
+      next(0);
+    }).catch(() => { if (activeLoop === state) closeLoop(); });
   }
 
   function resize() {
     width = wall.clientWidth;
     height = wall.clientHeight;
-    unit = Math.min(width * .44, height * .245);
-    tileSize = clamp(unit * .43, 46, 118);
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const colors = getComputedStyle(wall);
-    guideColor = colors.getPropertyValue('--tile-edge').trim();
-    edgeColor = colors.getPropertyValue('--lime').trim();
-    stage.style.setProperty('--tile-size', tileSize + 'px');
+    scale = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const css = getComputedStyle(wall);
+    const color = key => css.getPropertyValue(key).trim();
+    colors = { background: color('--space'), rail: color('--tube-ring'), thread: color('--tube-thread'), edge: color('--tile-edge'), focus: color('--lime'), tile: color('--tube-tile') };
     schedule();
   }
 
-  function move(target, duration = .34) {
-    animation?.kill();
-    const next = { ...target };
-    if (next.pitch !== undefined) next.pitch = clamp(next.pitch, -1.27, 1.27);
-    if (next.zoom !== undefined) next.zoom = clamp(next.zoom, .58, 3.6);
-    if (next.yaw !== undefined && duration > 0) {
-      next.yaw = view.yaw + Math.atan2(Math.sin(next.yaw - view.yaw), Math.cos(next.yaw - view.yaw));
-    }
-    if (gsap && !motion.matches && duration) {
-      animation = gsap.to(view, { ...next, duration, ease: 'power3.out', onUpdate: schedule });
-    } else {
-      Object.assign(view, next);
-      schedule();
-    }
+  function move(target, duration = .38) {
+    tween?.kill();
+    const to = { ...target };
+    if (to.zoom !== undefined) to.zoom = clamp(to.zoom, .46, 4.8);
+    if (gsap && duration && !motion.matches) {
+      tween = gsap.to(view, { ...to, duration, ease: 'power3.out', onUpdate: schedule });
+    } else { Object.assign(view, to); schedule(); }
   }
 
-  function distance() {
+  function local(event) {
+    const rect = wall.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+  function separation() {
     const [a, b] = pointers.values();
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
+  function activate(tile) {
+    if (tile) openEntry(tile.card.entry.id, wall);
+  }
+
   wall.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointers.size >= 2) return;
-    animation?.kill();
-    const point = { x: event.clientX, y: event.clientY };
+    tween?.kill();
+    const point = local(event);
+    wall.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, point);
-    if (pointers.size === 1) {
-      gesture = { start: point, dragged: false, dx: 0, dy: 0, time: 0 };
-      dragClickUntil = 0;
-    } else {
-      gesture.pinch = distance();
-      gesture.dragged = true;
-    }
+    if (pointers.size === 1) gesture = { start: point, dragged: false };
+    else { gesture.pinch = separation(); gesture.dragged = true; }
   });
 
   wall.addEventListener('pointermove', event => {
+    const point = local(event);
     const old = pointers.get(event.pointerId);
-    if (!old) return;
-    const point = { x: event.clientX, y: event.clientY };
-    pointers.set(event.pointerId, point);
-    if (!gesture.dragged && Math.hypot(point.x - gesture.start.x, point.y - gesture.start.y) < 6) return;
-    gesture.dragged = true;
-    wall.dataset.dragging = '';
-    if (!wall.hasPointerCapture(event.pointerId)) wall.setPointerCapture(event.pointerId);
-    if (pointers.size === 2) {
-      const gap = distance();
-      if (gesture.pinch > 0) move({ zoom: view.zoom * gap / gesture.pinch }, 0);
-      gesture.pinch = gap;
-      gesture.dx = gesture.dy = 0;
+    if (!old) {
+      if (event.pointerType === 'mouse') { hoverPosition = point; schedule(); }
       return;
     }
-    gesture.dx = (point.x - old.x) * .007;
-    gesture.dy = (point.y - old.y) * .006;
-    gesture.time = performance.now();
-    move({ yaw: view.yaw + gesture.dx, pitch: view.pitch + gesture.dy }, 0);
+    pointers.set(event.pointerId, point);
+    if (!gesture.dragged && Math.hypot(point.x - gesture.start.x, point.y - gesture.start.y) < 5) return;
+    gesture.dragged = true;
+    hoverPosition = undefined;
+    wall.dataset.dragging = '';
+    if (pointers.size === 2) {
+      const gap = separation();
+      if (gesture.pinch > 0) move({ zoom: view.zoom * gap / gesture.pinch }, 0);
+      gesture.pinch = gap;
+      gesture.vector = undefined;
+      return;
+    }
+    const dx = point.x - old.x, dy = point.y - old.y;
+    const vector = { yaw: -dx * .0065, pitch: dy * .0052, travel: dy * .031 };
+    gesture.vector = vector;
+    gesture.updated = performance.now();
+    move({ yaw: view.yaw + vector.yaw, pitch: view.pitch + vector.pitch, travel: view.travel + vector.travel }, 0);
   });
 
   function finish(event) {
     if (!pointers.delete(event.pointerId) || pointers.size) return;
     delete wall.dataset.dragging;
-    if (gesture.dragged) {
-      dragClickUntil = performance.now() + 300;
-      if (!motion.matches && event.type === 'pointerup' && performance.now() - gesture.time < 85) {
-        move({ yaw: view.yaw + gesture.dx * 4, pitch: view.pitch + gesture.dy * 4 }, .55);
-      }
+    if (event.type === 'pointerup' && !gesture.dragged) activate(at(local(event)));
+    else if (!motion.matches && event.type === 'pointerup' && gesture.vector && performance.now() - gesture.updated < 80) {
+      const cap = 5;
+      move({ yaw: view.yaw + clamp(gesture.vector.yaw * cap, -.7, .7),
+        pitch: view.pitch + clamp(gesture.vector.pitch * cap, -.5, .5),
+        travel: view.travel + clamp(gesture.vector.travel * cap, -3, 3) }, .52);
     }
     gesture = undefined;
   }
-  window.addEventListener('pointerup', finish);
-  window.addEventListener('pointercancel', finish);
 
-  let wheelTarget = 0;
-  let wheelTime = 0;
+  wall.addEventListener('pointerup', finish);
+  wall.addEventListener('pointercancel', finish);
+  wall.addEventListener('lostpointercapture', finish);
+  wall.addEventListener('pointerleave', () => { hoverPosition = undefined; schedule(); });
   wall.addEventListener('wheel', event => {
     if (!event.deltaY) return;
     event.preventDefault();
-    const now = performance.now();
-    if (now - wheelTime > 160) wheelTarget = view.zoom;
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
-    wheelTarget = clamp(wheelTarget * Math.exp(-clamp(delta, -150, 150) * .003), .58, 3.6);
-    wheelTime = now;
+    const time = performance.now();
+    if (time - wheelTime > 160) wheelTarget = view.zoom;
+    const delta = clamp(event.deltaY * (event.deltaMode === 1 ? 16 : 1), -180, 180);
+    wheelTarget = clamp(wheelTarget * Math.exp(-delta * .0022), .46, 4.8);
+    wheelTime = time;
     move({ zoom: wheelTarget });
   }, { passive: false });
 
+  function reset() {
+    move({ ...home, yaw: view.yaw + wrap(home.yaw - view.yaw, TAU), pitch: view.pitch + wrap(home.pitch - view.pitch, TAU),
+      travel: view.travel + wrap(home.travel - view.travel, length) });
+  }
+
   wall.addEventListener('keydown', event => {
-    if (event.target !== wall) return;
-    const moves = { ArrowLeft: [-.24, 0], ArrowRight: [.24, 0], ArrowUp: [0, -.2], ArrowDown: [0, .2] };
-    const delta = moves[event.key];
-    if (delta) move({ yaw: view.yaw + delta[0], pitch: view.pitch + delta[1] });
-    else if (event.key === '+' || event.key === '=') move({ zoom: view.zoom * 1.28 });
-    else if (event.key === '-') move({ zoom: view.zoom / 1.28 });
-    else if (event.key === 'Home') move(home);
-    else return;
+    const key = event.key;
+    if (key === 'ArrowLeft' || key === 'ArrowRight') move({ yaw: view.yaw + (key === 'ArrowLeft' ? -.26 : .26) });
+    else if (key === 'ArrowUp' || key === 'ArrowDown') {
+      const dir = key === 'ArrowUp' ? -1 : 1;
+      move({ pitch: view.pitch + dir * .18, travel: view.travel + dir * .65 });
+    } else if (key === '+' || key === '=') move({ zoom: view.zoom * 1.25 });
+    else if (key === '-') move({ zoom: view.zoom * .8 });
+    else if (key === 'Home') reset();
+    else if (key === 'Enter' || key === ' ') {
+      const nearest = onScreen.reduce((best, tile) => {
+        const d = Math.hypot(tile.center.x - width / 2, tile.center.y - height / 2);
+        return !best || d < best.distance ? { tile, distance: d } : best;
+      }, null);
+      activate(nearest?.tile);
+    } else return;
     event.preventDefault();
   });
 
   document.querySelectorAll('[data-wall]').forEach(button => button.addEventListener('click', () => {
-    if (button.dataset.wall === 'reset') move(home);
-    else move({ zoom: view.zoom * (button.dataset.wall === 'in' ? 1.28 : 1 / 1.28) });
+    if (button.dataset.wall === 'reset') reset();
+    else move({ zoom: view.zoom * (button.dataset.wall === 'in' ? 1.25 : .8) });
   }));
-
+  motion.addEventListener('change', () => { if (motion.matches) closeLoop(); schedule(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) closeLoop(); else schedule(); });
   new ResizeObserver(resize).observe(wall);
   resize();
-  return {
-    isDragClick: (event, button) => stage.contains(button) && event.detail > 0 && performance.now() < dragClickUntil,
-  };
 }

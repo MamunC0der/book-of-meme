@@ -15,36 +15,32 @@
   <a class="skip" href="#index">Skip to the index</a>
   <main id="top">
     <section class="hero" aria-labelledby="title">
-      <div class="viewport" id="wall" tabindex="0" aria-label="Interactive 3D archive" aria-describedby="gestures">
-        <canvas id="guides" aria-hidden="true"></canvas>
-        <div class="stage" id="stage"></div>
-        <noscript><p class="no-script">Open the index below to explore the archive.</p></noscript>
+      <h1 id="title" class="sr-only">Book of Meme</h1>
+      <div class="viewport" id="wall" tabindex="0" aria-label="Interactive memecoin tube" aria-describedby="gestures">
+        <canvas id="tube" aria-hidden="true"></canvas>
       </div>
-      <header class="atlas-header">
-        <h1 id="title"><a href="#top"><img src="assets/mark.svg" alt="" width="28" height="28"> Book of Meme</a></h1>
-        <nav aria-label="Main navigation">
-          <a href="#timeline">Timeline</a><a href="#index" class="atlas-index">Open index</a>
-        </nav>
-      </header>
-      <div class="atlas-footer">
-        <div class="atlas-caption">
-          <p>The onchain archive <span>2013 to 2024</span></p>
-          <p id="gestures"><span class="wide">Drag to orbit / Scroll to zoom</span><span class="narrow">Swipe to orbit / Pinch to zoom</span></p>
+      <a class="book-control" href="#index" aria-label="Open index" title="Open index"><img src="assets/mark.svg" alt="" width="29" height="29"></a>
+      <details class="tube-info">
+        <summary aria-label="Tube controls" title="Tube controls">?</summary>
+        <div class="tube-help">
+          <p id="gestures">Drag to look around the tube. Scroll or pinch to move closer. Tap artwork to read its entry. Use the arrow keys and Enter to explore with a keyboard.</p>
+          <div class="wall-tools" aria-label="Tube controls">
+            <button type="button" data-wall="out" aria-label="Zoom out">−</button>
+            <button type="button" data-wall="in" aria-label="Zoom in">+</button>
+            <button type="button" data-wall="reset">Reset view</button>
+          </div>
+          <nav aria-label="More ways to explore"><a href="#index">Index</a><a href="#timeline">Timeline</a><a href="#about">About</a></nav>
         </div>
-        <div class="wall-tools" aria-label="Archive controls">
-          <button type="button" data-wall="out" aria-label="Zoom out">−</button>
-          <output id="zoom-level" aria-live="off" aria-label="Zoom level">100%</output>
-          <button type="button" data-wall="in" aria-label="Zoom in">+</button>
-          <button type="button" data-wall="reset" aria-label="Reset archive view">Reset</button>
-        </div>
-      </div>
+      </details>
+      <noscript><p class="no-script"><a href="#index">Open the reading index</a></p></noscript>
     </section>
     <section class="index" id="index" aria-labelledby="index-title">
       <div class="wrap">
-        <div class="section-head"><h2 id="index-title">The index</h2><p>Read the stories behind the tickers.</p></div>
+        <div class="section-head"><h2 id="index-title">The index</h2><nav aria-label="Archive navigation"><a href="#top">Back to tube</a><a href="#timeline">Timeline</a></nav></div>
         <div class="filters">
           <label class="search"><span class="sr-only">Search entries</span><input id="search" type="search" placeholder="Search a meme, ticker, or chain"></label>
-          <label><span class="sr-only">Filter by chain</span><select id="chain"><option value="">All chains</option><option>Own chain</option><option>Bitcoin</option><option>Ethereum</option><option>BNB Chain</option><option>Solana</option></select></label>
+          <label><span class="sr-only">Filter by chain</span><select id="chain"><option value="">All chains</option></select></label>
+          <label><span class="sr-only">Filter by year</span><select id="year"><option value="">All years</option></select></label>
         </div>
         <p class="results" id="result-count" role="status"></p>
         <div class="grid" id="entries"></div>
@@ -73,11 +69,14 @@
       <div class="wrap about-grid">
         <h2>About the archive</h2>
         <div>
-          <p>Book of Meme traces how internet jokes moved onto public blockchains. This first volume follows early experiments and later milestones from 2013 through 2024.</p>
+          <p>Book of Meme follows memecoins and their source material from early independent coins in 2013 through 28 November 2026. Each tile represents a distinct asset or, for Rare Pepe, a specific historical collectible.</p>
           <h3>How entries were selected</h3>
-          <p>We chose well-documented early examples and widely recognized projects that mark a shift in meme culture, distribution, or the networks people used. The index is chronological. For current market-cap rankings, see <a href="https://www.coingecko.com/en/categories/meme-token">CoinGecko’s memecoin category</a>.</p>
-          <h3>How to read the records</h3>
-          <p>Onchain dates refer to the asset’s documented launch or debut period. Original images and characters often predate their tokens by years. Explorer links identify specific assets where available. Archive illustrations are contemporary interpretations.</p>
+          <p>The archive combines historically documented projects, reported milestones across different networks, and selected recent releases. The discovery sample includes public Pump.fun records and exact-address DEX Screener matches. A listing or boost does not establish popularity, safety, or endorsement.</p>
+          <h3>How to read the dates</h3>
+          <p>Dates are labeled by the evidence available. Exact Pump.fun dates come from launch metadata. A DEX discovery date is the earliest matching pool found in this snapshot and can be later than the mint. For historical entries, the indicated year refers to the documented debut. Explorer links and addresses distinguish namesakes.</p>
+          <h3>Sources and artwork</h3>
+          <p><a href="https://docs.dexscreener.com/api/reference">DEX Screener pair and discovery data</a>, <a href="https://pump.fun/">Pump.fun launch pages</a>, <a href="https://www.coingecko.com/en/categories/meme-token">CoinGecko asset records</a>, <a href="https://www.coingecko.com/research/publications/state-of-memecoins-2025">CoinGecko’s historical research</a> and network explorers are linked where applicable. Artwork links point to the media record used. Original archive illustrations are retained for some early assets.</p>
+          <p>The tube’s interaction was inspired by <a href="https://mememory.online/">Mememory</a>.</p>
           <p>This independent archive shares its title with the 2024 Solana token, which has its own entry.</p>
         </div>
       </div>

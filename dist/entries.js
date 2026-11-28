@@ -1,10 +1,11 @@
+import { assetMedia, expandedEntries } from './expanded.js';
 const explorer = (address) => ['Ethereum token record', 'https://etherscan.io/token/' + address];
 const solana = (mint) => ['Solana mint record', 'https://explorer.solana.com/address/' + mint];
 const counterparty = ['Counterparty community asset chronology', 'https://forums.counterparty.io/t/counterparty-token-asset-project-timeline-for-counterparty-io/6688'];
 const boysClub = ['Boy’s Club, from the publisher', 'https://www.fantagraphics.com/products/boys-club'];
 const marketStudy = ['CoinGecko’s State of Memecoins research', 'https://www.coingecko.com/research/publications/state-of-memecoins-2025'];
 
-export const entries = [
+const originalEntries = [
   {
     id: 'doge', name: 'Dogecoin', ticker: 'DOGE', chain: 'Own chain', date: '6 December 2013', art: 'doge',
     lede: 'The Shiba Inu joke that got its own blockchain.',
@@ -131,10 +132,22 @@ export const entries = [
   },
 ];
 
+export const entries = [
+  ...originalEntries.map(entry => {
+    const media = assetMedia[entry.id];
+    const data = { ...entry, year: Number(entry.date.slice(-4)), kind: 'Archive entry' };
+    if (!media) return data;
+    return { ...data, ...media, sources: [...entry.sources, media.media] };
+  }),
+  ...expandedEntries,
+].sort((a, b) => a.year - b.year || Date.parse(a.date) - Date.parse(b.date));
+
 export const chapters = [
-  ['2013–14', 'The joke chains', 'Dogecoin proves the format has an audience. NyanCoin and Coinye bring other strains of internet culture to standalone chains.', ['doge', 'nyan', 'coinye']],
-  ['2016', 'Pepe on Bitcoin', 'Counterparty gives Rare Pepe artists issuable cards and the community a fungible token for trading them.', ['rare-pepe', 'pepe-cash']],
-  ['2020–21', 'The Ethereum dog era', 'ERC-20 infrastructure makes it possible to launch and trade meme assets using existing wallets and exchanges.', ['shib', 'floki']],
-  ['2022–23', 'Airdrops and reaction faces', 'BONK spreads through Solana communities. PEPE and WOJAK bring familiar forum characters to Ethereum.', ['bonk', 'pepe', 'wojak']],
-  ['2023–24', 'Solana accelerates', 'WIF and BOME precede and accompany a wider cycle in which launch platforms make new tokens easier to create.', ['wif', 'bome']],
+  ['2013 to 2014', 'The joke chains', 'Dogecoin, MonaCoin and NyanCoin adapted recognizable internet characters to independent networks.', ['doge', 'monacoin', 'nyan', 'coinye', 'pandacoin']],
+  ['2016 to 2018', 'Collectibles and fork culture', 'Counterparty hosted frog cards and a trading currency. Later novelty networks riffed on garlic bread and Monero.', ['rare-pepe', 'pepe-cash', 'garlicoin', 'wownero']],
+  ['2020 to 2022', 'Dogs on smart-contract chains', 'SHIB and FLOKI popularized the token format. Samoyedcoin and BONK gave Solana its own early mascots.', ['shib', 'floki', 'dogelon-mars', 'samoyedcoin', 'bonk']],
+  ['2023', 'Reaction faces and chain identities', 'Ethereum’s PEPE and WOJAK wave shared a year with Base’s Toshi, Cardano’s Snek and Solana’s dogwifhat.', ['pepe', 'wojak', 'turbo', 'toshi', 'snek', 'wif']],
+  ['2024', 'Launchpads and animal memes', 'Pump.fun sped up Solana issuance. Animal photos, AI personas, Bitcoin Runes and Base-native communities supplied new entry points.', ['bome', 'based-brett', 'moo-deng', 'goatseus-maximus', 'dog-go-to-the-moon-rune', 'pudgy-penguins']],
+  ['2025', 'Politics, social media and competition', 'Public figures and platform nostalgia became token identities. BNB Chain’s Chinese-language memes and competing Solana launchpads broadened the scene.', ['official-trump', 'melania-meme', 'vine', 'bianrensheng', 'useless-3']],
+  ['2026', 'Launchpad and DEX records', 'This snapshot follows selected releases and pools through 28 November, with identity checked by chain and address.', ['launch-buttcoin', 'launch-cartoon-money', 'launch-ni-hao-cat', 'launch-the-bruhvengers']],
 ];
