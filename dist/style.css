@@ -83,7 +83,7 @@ h1, h2 { text-wrap: balance; }
 .wall-tools button, .reader-top button { min-width: 36px; min-height: 44px; padding: 0 8px; line-height: 1; border: 0; background: var(--clear); color: var(--ink); font-size: 1.1rem; }
 .wall-tools button:hover, .reader-top button:hover { color: var(--lime); }
 .wall-tools button:last-child { font: .76rem/1 var(--face); border-left: 1px solid var(--tile-edge); }
-#zoom-level { font: .68rem/1 var(--mono); color: var(--dim); min-width: 4ch; text-align: center; }
+#zoom-level { font: .75rem/1 var(--mono); color: var(--dim); min-width: 4ch; text-align: center; }
 .no-script { position: absolute; inset: 45% 20% auto; text-align: center; }
 .index { color-scheme: light; background: var(--paper); color: var(--paper-text); padding-block: clamp(56px, 7vw, 96px); }
 .section-head { display: flex; gap: 12px 32px; align-items: end; justify-content: space-between; }
