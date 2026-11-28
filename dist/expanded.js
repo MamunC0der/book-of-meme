@@ -3297,7 +3297,7 @@ export const expandedEntries = [
         "https://dexscreener.com/solana/ho1asg6wgh1ffxdehrk2f4ggt1hoxo9s5jclmdqeyebz"
       ],
       [
-        "Pump.fun project media",
+        "Pump.fun project media · thumbnail cropped to the cat",
         "https://gateway.pinata.cloud/ipfs/bafkreifzfs3pxvsh6yzte6yz63cq7vwu4uxqshjmicoqbxxqc2skrdabcu"
       ]
     ],
