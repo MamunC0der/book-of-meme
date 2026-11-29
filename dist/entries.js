@@ -22,21 +22,21 @@ const originalEntries = [
   },
   {
     id: 'nyan', name: 'NyanCoin', ticker: 'NYAN', chain: 'Own chain', date: 'January 2014', art: 'nyan',
-    lede: 'A rainbow-trailing pixel cat from the altcoin forum era.',
+    lede: 'A rainbow-trailing pixel cat from the forum era after Dogecoin.',
     body: [
-      ['Meme origin', 'The Nyan Cat animation combined a pixel cat, a pastry body and a rainbow trail. Its instantly recognizable loop made it a natural visual identity for one of the coins that surfaced shortly after Dogecoin.'],
+      ['Meme origin', 'The Nyan Cat animation combined a pixel cat, a pastry body and a rainbow trail. Its instantly recognizable loop made it a natural visual identity for one of the memes that surfaced shortly after Dogecoin.'],
       ['Onchain debut', 'A January 7, 2014 BitcoinTalk giveaway documents NyanCoin already circulating among forum users. A later release announcement shows how users found builds and trading venues. The forum dates give a window into early activity.'],
-      ['Why it matters', 'Coins like NYAN had to ship wallets and attract miners to an independent chain. Later meme projects could use smart-contract networks to outsource much of that infrastructure.'],
+      ['Why it matters', 'Memes like NYAN had to ship wallets and attract miners to an independent chain. Later meme projects could use smart-contract networks to outsource much of that infrastructure.'],
     ],
     sources: [['January 2014 giveaway thread', 'https://bitcointalk.org/index.php?topic=402231.0'], ['NyanCoin release thread', 'https://bitcointalk.org/index.php?topic=477944.msg5272329']],
   },
   {
     id: 'coinye', name: 'Coinye', ticker: 'COINYE', chain: 'Own chain', date: 'January 2014', art: 'coinye',
-    lede: 'A celebrity parody from the first wave of joke altcoins.',
+    lede: 'A celebrity parody from the first wave of joke memes.',
     body: [
       ['Meme origin', 'Early coverage described Coinye West as a cryptocurrency parody of Kanye West. A BitcoinTalk thread was already discussing the project on January 2, 2014.'],
-      ['Onchain debut', 'The coin circulated during January 2014, amid a dispute over the branding. A dated demand letter documents the trademark objection and the use of the celebrity’s name in the original domain.'],
-      ['Why it matters', 'Coinye illustrates an early risk of building a cryptocurrency around a public figure. The trademark dispute became part of the coin’s public history almost immediately.'],
+      ['Onchain debut', 'It circulated during January 2014, amid a dispute over the branding. A dated demand letter documents the trademark objection and the use of the celebrity’s name in the original domain.'],
+      ['Why it matters', 'Coinye illustrates an early risk of building a cryptocurrency around a public figure. The trademark dispute became part of its public history almost immediately.'],
     ],
     sources: [['BitcoinTalk discussion, January 2014', 'https://bitcointalk.org/index.php?topic=395146.msg4263553'], ['January 10 demand letter (archive)', 'https://coinye.net/mirrored/Cease%20and%20Desist%20to%20Atty%20Guido%20and%20Kanye%20West%202%20-%20January%2010%202014.pdf']],
   },
@@ -62,11 +62,11 @@ const originalEntries = [
   },
   {
     id: 'shib', name: 'Shiba Inu', ticker: 'SHIB', chain: 'Ethereum', date: 'August 2020', art: 'shib',
-    lede: 'The dog-coin format comes to Ethereum.',
+    lede: 'The dog meme comes to Ethereum.',
     body: [
-      ['Meme origin', 'SHIB took its name from the same dog breed as the Doge meme. It built an identity around a community of holders and the idea of challenging the older dog-branded coin.'],
+      ['Meme origin', 'SHIB took its name from the same dog breed as the Doge meme. It built an identity around a community of holders and the idea of challenging the older dog-branded meme.'],
       ['Onchain debut', 'The Ethereum SHIB contract dates to 2020. Users could hold and transfer it with Ethereum wallets and trade it through applications that support ERC-20 tokens. Dogecoin, by comparison, settles on its own network.'],
-      ['Why it matters', 'SHIB helped establish that a memecoin could grow as a smart-contract asset without an independent mining network. Its community later built beyond the initial token, including the ShibaSwap exchange.'],
+      ['Why it matters', 'SHIB helped establish that a meme could grow as a smart-contract asset without an independent mining network. Its community later built beyond the initial token, including the ShibaSwap exchange.'],
     ],
     sources: [explorer('0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE'), ['Shiba Inu ecosystem', 'https://shib.io/'], marketStudy],
   },
@@ -96,7 +96,7 @@ const originalEntries = [
     body: [
       ['Meme origin', 'Pepe’s history starts with Matt Furie’s Boy’s Club and continues through years of remixing across imageboards and social media. Different communities used the character in sharply different ways long before the token existed.'],
       ['Onchain debut', 'This entry identifies the Ethereum ERC-20 contract beginning 0x6982, which appeared in April 2023. Rare Pepe and PEPECASH are older Counterparty assets associated with the same character.'],
-      ['Why it matters', 'The 2023 PEPE wave showed how a well-known character could anchor an Ethereum memecoin outside the then-familiar dog theme. The contract address identifies this token among many assets carrying the Pepe name.'],
+      ['Why it matters', 'The 2023 PEPE wave showed how a well-known character could anchor an Ethereum meme outside the then-familiar dog theme. The contract address identifies this token among many assets carrying the Pepe name.'],
     ],
     sources: [boysClub, explorer('0x6982508145454ce325ddbe47a25d4ec3d2311933'), marketStudy],
   },
@@ -116,7 +116,7 @@ const originalEntries = [
     body: [
       ['Meme origin', 'The original photo shows Achi, a Shiba Inu, in a knitted pink hat in 2018. The image circulated widely in 2019 after it was adopted as a profile picture in esports circles.'],
       ['Onchain debut', 'The Solana asset appeared in late 2023. The protocol’s explorer identifies this specific WIF by its mint address.'],
-      ['Why it matters', 'WIF’s recognition came from an unusually simple visual premise. It became associated with the revival of Solana memecoin trading that gained momentum into 2024.'],
+      ['Why it matters', 'WIF’s recognition came from an unusually simple visual premise. It became associated with the revival of Solana meme trading that gained momentum into 2024.'],
     ],
     sources: [solana('EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm'), ['Solana Compass history of WIF', 'https://solanacompass.com/projects/dogwifhat'], ['CoinGecko Q1 2024 industry report', 'https://assets.coingecko.com/reports/2024/CoinGecko-2024-Q1-Report.pdf']],
   },

@@ -50,11 +50,13 @@ const cards = entries.map((entry) => {
   const article = element('article');
   const button = entryButton(entry, 'card');
   const copy = element('span', 'card-text');
-  copy.append(
-    element('span', 'card-meta', entry.ticker + ' / ' + entry.year + ' / ' + entry.chain),
-    element('span', 'card-title', entry.name),
-    element('span', 'card-lede', entry.lede),
+  const meta = element('span', 'card-meta');
+  meta.append(
+    element('span', 'card-ticker', entry.ticker),
+    element('span', '', String(entry.year)),
+    element('span', '', entry.chain),
   );
+  copy.append(meta, element('span', 'card-title', entry.name), element('span', 'card-lede', entry.lede));
   button.append(imageFor(entry, { lazy: true }), copy);
   article.append(button);
   return article;
@@ -108,7 +110,12 @@ function showEntry(id, source) {
     opener = source;
     returnHash = location.hash.startsWith('#entry-') ? '#index' : location.hash;
   }
-  select('#entry-meta').textContent = [entry.ticker, [entry.chain, ...(entry.alsoOn || [])].join(' and '), entry.date, entry.kind].join(' / ');
+  const meta = select('#entry-meta');
+  meta.replaceChildren(
+    element('span', 'card-ticker', entry.ticker),
+    element('span', '', [entry.chain, ...(entry.alsoOn || [])].join(' and ')),
+    element('span', '', entry.date),
+  );
   select('#entry-art').replaceChildren(imageFor(entry, { animate: !motion.matches }));
   select('#entry-title').textContent = entry.name;
   select('#entry-lede').textContent = entry.lede;

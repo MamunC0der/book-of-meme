@@ -39,7 +39,7 @@ export const expandedEntries = [
     "date": "2014",
     "year": 2014,
     "address": "",
-    "lede": "Forum records document a February proof-of-work launch and the later shift to proof of stake. Several unrelated coins shared the panda name.",
+    "lede": "Forum records document a February proof-of-work launch and the later shift to proof of stake. Several unrelated memes shared the panda name.",
     "body": [
       [
         "Onchain record",
@@ -71,7 +71,7 @@ export const expandedEntries = [
     "date": "2018",
     "year": 2018,
     "address": "",
-    "lede": "A garlic-bread joke from Reddit became a standalone proof-of-work coin. The original GRLC had its own chain.",
+    "lede": "A garlic-bread joke from Reddit became a standalone proof-of-work meme. The original GRLC had its own chain.",
     "body": [
       [
         "Onchain record",
@@ -103,7 +103,7 @@ export const expandedEntries = [
     "date": "2018",
     "year": 2018,
     "address": "",
-    "lede": "A Doge-styled fork of Monero turned privacy-coin culture into a joke of its own, with native WOW on a separate network.",
+    "lede": "A Doge-styled fork of Monero turned that privacy culture into a joke of its own, with native WOW on a separate network.",
     "body": [
       [
         "Onchain record",
@@ -207,7 +207,7 @@ export const expandedEntries = [
     "date": "2021",
     "year": 2021,
     "address": "0x761d38e5ddf6ccf6cf7c55759d5210750b5d60f3",
-    "lede": "The Doge, Elon and Mars motifs merged into an Ethereum token at the height of the 2021 dog-coin wave.",
+    "lede": "The Doge, Elon and Mars motifs merged into an Ethereum token at the height of the 2021 dog-meme wave.",
     "body": [
       [
         "Onchain record",
@@ -315,7 +315,7 @@ export const expandedEntries = [
     "date": "2021",
     "year": 2021,
     "address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
-    "lede": "Solana’s early dog coin chose the Samoyed as its mascot, well before the network’s later launchpad era.",
+    "lede": "Solana’s early dog meme chose the Samoyed as its mascot, well before the network’s later launchpad era.",
     "body": [
       [
         "Onchain record",
@@ -1516,7 +1516,7 @@ export const expandedEntries = [
     "date": "2024",
     "year": 2024,
     "address": "0x8993129d72e733985f7f1a00396cbd055bad6f817fee36576ce483c8bbb8b87b::sudeng::SUDENG",
-    "lede": "SUDENG brought the pygmy-hippo meme cycle to Sui. The Sui coin type identifies its distinct deployment.",
+    "lede": "SUDENG brought the pygmy-hippo meme cycle to Sui. The Sui type identifies its distinct deployment.",
     "body": [
       [
         "Onchain record",
