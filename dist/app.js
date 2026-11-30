@@ -1,5 +1,6 @@
 import { chapters, entries } from './entries.js';
 import { mountAtlas } from './atlas.js';
+import { bindTokenize } from './elysium.js';
 
 const select = (selector) => document.querySelector(selector);
 const lookup = new Map(entries.map((entry, index) => [entry.id, index]));
@@ -92,6 +93,7 @@ select('#events').replaceChildren(...chapters.map(([years, name, summary, ids]) 
   return row;
 }));
 
+const tokenize = bindTokenize({ artFor: (entry) => artPath(entry), current: () => entries[current] });
 const dialog = select('#reader');
 const close = select('#close-entry');
 const prev = select('#prev');
@@ -138,6 +140,7 @@ function showEntry(id, source) {
     dialog.showModal();
     if (!motion.matches) gsap?.fromTo(dialog, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .23, clearProps: 'opacity,transform' });
   }
+  tokenize.reset();
   dialog.scrollTop = 0;
   close.focus({ preventScroll: true });
   history.replaceState(null, '', '#entry-' + id);

@@ -92,6 +92,18 @@
       <div class="entry-body" id="entry-body"></div>
       <h3>Sources</h3><ul id="entry-sources"></ul>
       <div class="reader-actions"><button type="button" id="prev">Previous entry</button><button type="button" id="next">Next entry</button></div>
+      <section class="tokenize" aria-label="Tokenize on Elysium">
+        <button type="button" id="tokenize-open">Tokenize on Elysium</button>
+        <div id="tokenize-panel" hidden>
+          <p id="tokenize-facts"></p>
+          <p id="tokenize-status" role="status"></p>
+          <div id="tokenize-result"></div>
+          <div class="tokenize-actions">
+            <button type="button" id="tokenize-go">Prepare launch</button>
+            <a id="tokenize-lysa" href="https://lysa.fun/#/launch" target="_blank" rel="noopener noreferrer">Open Lysa</a>
+          </div>
+        </div>
+      </section>
     </div>
   </dialog>
 </body>
