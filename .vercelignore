@@ -1,3 +1,5 @@
 .hallmark/
 .openai/
+.cursor/
 scripts/
+.git/

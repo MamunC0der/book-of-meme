@@ -1,2 +1,6 @@
 .vercel
 .env*
+.hallmark/
+.openai/
+.cursor/
+scripts/
